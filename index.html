@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Test de IQ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#1b3bff,#0a1033);--card:light-dark(#fff,#151c4a);--ink:light-dark(#0d1333,#eef1ff);
+  --muted:light-dark(#4f5878,#aab3dc);--line:light-dark(#dfe4f5,#2b3672);--soft:light-dark(#f2f4ff,#1c2559);
+  --cobalt:light-dark(#1b3bff,#5873ff);--accent:#ffd400;--dots:light-dark(rgba(255,255,255,.16),rgba(88,115,255,.22));
+  --fill:light-dark(#1d2238,#ffd400);--onfill:light-dark(#fff,#0d1333);--big:light-dark(#1b3bff,#ffd400);
+  --ok:light-dark(#0f8a46,#3ddc84);--bad:light-dark(#d4313a,#ff6b6b);--shadow:light-dark(#0d1333,#04071d);
+  --focus:light-dark(#1b3bff,#ffd400);--marks:light-dark(#0d1333,#5873ff);--low:light-dark(#e5484d,#ff6b6b)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100dvh;background:var(--bg);background-image:radial-gradient(var(--dots) 1.2px,transparent 1.6px);background-size:22px 22px;
+  font-family:"Archivo",system-ui,sans-serif;color:var(--ink);overflow-x:clip;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:640px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));min-height:100dvh;display:flex;flex-direction:column;justify-content:center}
+.top{display:flex;justify-content:space-between;gap:12px;color:#fff;font-size:14px;font-weight:600;padding:4px 6px 12px;opacity:.92}
+.top b{font-weight:900}
+.card{position:relative;background:var(--card);border-radius:28px;padding:24px 22px 26px;box-shadow:0 10px 0 var(--shadow),0 30px 60px rgba(0,0,0,.25);overflow:hidden}
+.card::after{content:"";position:absolute;right:7px;top:26px;bottom:26px;width:5px;opacity:.85;pointer-events:none;
+  background:repeating-linear-gradient(to bottom,var(--marks) 0 9px,transparent 9px 27px)}
+.foot{color:#fff;opacity:.85;text-align:center;font-size:13px;margin:22px 0 0}
+.screen.enter{animation:enter .45s cubic-bezier(.2,.8,.2,1)}
+.screen.leave{animation:leave .18s ease-in forwards}
+@keyframes enter{from{opacity:0;transform:translateY(18px) scale(.98)}}
+@keyframes leave{to{opacity:0;transform:translateY(-12px)}}
+h1{font-weight:900;font-size:clamp(46px,13vw,76px);line-height:.95;letter-spacing:-.035em;margin:6px 0 10px}
+.sub{font-size:19px;font-weight:500;margin:0 0 22px;color:var(--muted)}
+mark{background:linear-gradient(transparent 55%,var(--accent) 55% 92%,transparent 92%);color:var(--ink);font-weight:800;padding:0 2px}
+.hero{display:block;width:100%;height:auto;margin:-6px 0 4px}
+.hero .curve,.bell .curve{fill:none;stroke:var(--ink);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+.hero .area{fill:var(--cobalt);opacity:.16;animation:fadein .8s 1.5s backwards}
+.hero .sig{stroke:var(--line);stroke-width:2;stroke-dasharray:4 5}
+.axis{stroke:var(--line);stroke-width:2.5}
+.tick{fill:var(--muted);font:600 15px "Archivo",sans-serif;text-anchor:middle}
+@keyframes fadein{from{opacity:0}}
+label{display:block;font-weight:600;font-size:15px;margin:0 0 8px}
+label span{color:var(--muted);font-weight:400}
+input{width:100%;font:500 16px "Archivo",sans-serif;color:var(--ink);background:var(--soft);border:2px solid var(--line);border-radius:14px;height:52px;padding:0 16px;margin:0 0 14px}
+input::placeholder{color:var(--muted)}
+input:focus{outline:none;border-color:var(--cobalt)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;border-radius:16px;font:800 18px "Archivo",sans-serif;cursor:pointer;border:2px solid var(--shadow);transition:transform .12s,box-shadow .12s}
+.primary{background:var(--accent);color:#0d1333;box-shadow:0 5px 0 var(--shadow)}
+.primary:active{transform:translateY(4px);box-shadow:0 1px 0 var(--shadow)}
+.secondary{background:transparent;color:var(--ink);border-color:var(--line)}
+@media (hover:hover){.secondary:hover,.opt:hover{border-color:var(--cobalt)}}
+.best{margin:18px 0 0;padding:12px 14px;border-radius:14px;background:var(--soft);font-size:15px;font-weight:600}
+.best b{color:var(--big);font-weight:900}
+.meta{list-style:none;display:flex;flex-wrap:wrap;gap:8px 16px;padding:0;margin:18px 0 0;font-size:14px;color:var(--muted)}
+.meta li::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--fill);margin-right:7px;vertical-align:-1px}
+.qtop{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.chip{background:var(--cobalt);color:#fff;font-weight:800;font-size:14px;padding:6px 12px;border-radius:99px}
+.diff{display:flex;gap:4px}
+.diff i{width:9px;height:9px;border-radius:50%;border:2px solid var(--ink)}
+.diff i.on{background:var(--ink)}
+.count{margin-left:auto;font-weight:900;font-size:20px;letter-spacing:-.02em}
+.count small{color:var(--muted);font-weight:600;font-size:15px}
+.sheet{display:grid;grid-template-columns:repeat(10,1fr);gap:6px 7px;padding:12px;border:2px solid var(--line);border-radius:16px;margin-bottom:14px}
+.dot{position:relative;aspect-ratio:1;max-width:24px;width:100%;justify-self:center;border-radius:50%;border:2px solid var(--muted);opacity:.7}
+.dot.cur{border-color:var(--cobalt);opacity:1;box-shadow:0 0 0 3px color-mix(in srgb,var(--cobalt) 25%,transparent);animation:pulse 1.4s infinite}
+.dot.done,.dot.skip{opacity:1;border-color:var(--fill)}
+.dot.done::after,.dot.skip::after,.bub::after{content:"";position:absolute;inset:2px;border-radius:50%;clip-path:inset(0 0 0 0);animation:scribble .34s ease-out;
+  background:repeating-linear-gradient(-55deg,var(--fill) 0 2.4px,color-mix(in srgb,var(--fill) 70%,transparent) 2.4px 3.6px)}
+.dot.skip::after{background:repeating-linear-gradient(45deg,var(--muted) 0 1.5px,transparent 1.5px 4px)}
+@keyframes scribble{from{clip-path:inset(0 100% 0 0)}}
+@keyframes pulse{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--cobalt) 0%,transparent)}}
+.timer{display:flex;align-items:center;gap:10px;margin-bottom:18px}
+.track{flex:1;height:10px;border-radius:99px;background:var(--soft);overflow:hidden;border:1px solid var(--line)}
+.bar{height:100%;background:var(--cobalt);border-radius:99px;transform-origin:left}
+.timer.low .bar{background:var(--low)}
+.timer.low #secs{color:var(--low)}
+#secs{font-weight:800;font-size:15px;width:38px;text-align:right;font-variant-numeric:tabular-nums}
+.qbody.out{animation:qout .17s ease-in forwards}
+.qbody.in{animation:qin .22s ease-out}
+@keyframes qout{to{opacity:0;transform:translateX(-44px)}}
+@keyframes qin{from{opacity:0;transform:translateX(44px)}}
+#qtext{font-weight:800;font-size:clamp(21px,5.6vw,27px);line-height:1.25;letter-spacing:-.015em;margin:0 0 18px;outline:none;overflow-wrap:anywhere}
+.opts{display:grid;gap:10px}
+.opt{display:flex;align-items:center;gap:14px;min-height:58px;width:100%;padding:10px 14px;text-align:left;background:var(--card);color:var(--ink);
+  border:2px solid var(--line);border-radius:16px;font:500 17px/1.3 "Archivo",sans-serif;cursor:pointer;transition:border-color .15s,background .15s,transform .1s}
+.opt:active{transform:scale(.985)}
+.opt.sel{border-color:var(--cobalt);background:var(--soft)}
+.bub{position:relative;flex:none;width:36px;height:36px;border-radius:50%;border:2px solid var(--ink);display:grid;place-items:center;font-weight:900;font-size:15px}
+.bub::after{display:none}
+.bub b{position:relative;z-index:1}
+.sel .bub::after{display:block}
+.sel .bub{border-color:var(--fill)}
+.sel .bub b{color:var(--onfill)}
+.opt .txt{overflow-wrap:anywhere}
+.hint{font-size:13px;color:var(--muted);margin:16px 0 0;text-align:center}
+@media (hover:none){.hint{display:none}}
+.calc{text-align:center;padding:24px 0 10px}
+.calc svg{width:200px;max-width:70%;height:auto}
+.scrib{fill:none;stroke:var(--fill);stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:600;animation:draw 1.5s ease-in-out infinite}
+@keyframes draw{0%{stroke-dashoffset:600}60%{stroke-dashoffset:0}100%{stroke-dashoffset:-600}}
+.calc h2{font-weight:900;font-size:26px;letter-spacing:-.02em;margin:14px 0 6px}
+.calc p{color:var(--muted);font-size:16px;margin:0 0 20px;min-height:1.3em}
+.calc .bar{animation:grow 1.5s cubic-bezier(.4,0,.2,1)}
+@keyframes grow{from{transform:scaleX(0)}}
+.res{text-align:center}
+.who{font-size:17px;font-weight:600;color:var(--muted);margin:4px 0 0;overflow-wrap:anywhere}
+.iq{font-weight:900;font-size:clamp(96px,30vw,150px);line-height:.9;letter-spacing:-.05em;color:var(--big);margin:6px 0 10px;font-variant-numeric:tabular-nums}
+.rank{display:inline-block;font-weight:900;font-size:22px;background:var(--accent);color:#0d1333;padding:6px 14px;border-radius:12px;transform:rotate(-2deg);margin:0}
+.quip{color:var(--muted);font-size:16px;margin:12px 0 8px}
+.bell{display:block;width:100%;height:auto;margin:8px 0 0}
+.bell .area{fill:var(--cobalt);opacity:.28}
+.bell .mline{stroke:var(--ink);stroke-width:2.5;stroke-dasharray:4 4}
+.bell .mdot{fill:var(--accent);stroke:var(--ink);stroke-width:3}
+.bell .pill{fill:var(--ink)}
+.bell .plbl{fill:var(--card);font:800 15px "Archivo",sans-serif;text-anchor:middle}
+.pct{font-size:19px;font-weight:600;margin:10px 0 18px}
+.pct b{font-weight:900;color:var(--big)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}
+.stats div{background:var(--soft);border-radius:16px;padding:14px 10px}
+.stats b{display:block;font-size:28px;font-weight:900;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.stats span{font-size:14px;color:var(--muted)}
+.actions{display:grid;gap:12px}
+.toast{min-height:22px;margin:12px 0 0;font-weight:800;color:var(--ok);font-size:15px}
+.manual textarea{width:100%;font:500 16px "Archivo",sans-serif;color:var(--ink);background:var(--soft);border:2px solid var(--line);border-radius:12px;padding:10px;resize:none}
+.manual p{font-size:14px;color:var(--muted);margin:0 0 6px}
+.res h3{text-align:left;font-weight:900;font-size:22px;letter-spacing:-.02em;margin:26px 0 12px}
+.rv{border:2px solid var(--line);border-radius:14px;margin-bottom:8px;text-align:left;background:var(--card)}
+.rv summary{display:flex;align-items:center;gap:10px;min-height:50px;padding:10px 12px;cursor:pointer;list-style:none;font-weight:600;font-size:15px}
+.rv summary::-webkit-details-marker{display:none}
+.rv summary::after{content:"";flex:none;margin-left:auto;width:9px;height:9px;border-right:2.5px solid var(--muted);border-bottom:2.5px solid var(--muted);transform:rotate(45deg);transition:transform .2s}
+.rv[open] summary::after{transform:rotate(225deg)}
+.rv .qt{overflow-wrap:anywhere}
+.ico{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:#fff}
+.rv.ok .ico{background:var(--ok)}
+.rv.bad .ico{background:var(--bad)}
+.ico svg{width:15px;height:15px}
+.rv .bd{padding:0 14px 14px 48px;font-size:15px;line-height:1.45}
+.rv .bd p{margin:4px 0}
+.rv .bd .y{color:var(--bad)}
+.rv.ok .bd .y,.rv .bd .c{color:var(--ok)}
+.rv .bd .x{color:var(--muted);margin-top:8px}
+#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
+@media (min-width:560px){.wrap{padding:28px 20px 36px}.card{padding:34px 40px 36px}.actions{grid-template-columns:1fr 1fr}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><span><b>Hoja de respuestas</b></span><span>Forma A · Lápiz HB</span></div>
+  <main class="card" id="card">
+    <section class="screen enter" id="s-start">
+      <svg class="hero" id="hero" viewBox="-28 0 392 175" aria-hidden="true">
+        <line class="axis" x1="14" y1="146" x2="306" y2="146"/>
+        <g id="sigs"></g>
+        <path class="area" id="heroArea"/>
+        <path class="curve" id="heroCurve"/>
+        <g id="heroTicks"></g>
+        <g id="pencil">
+          <g transform="rotate(32)">
+            <path d="M0 0 L-8 -18 L8 -18 Z" fill="#f2c79a" stroke="#0d1333" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M0 0 L-3 -7 L3 -7 Z" fill="#0d1333"/>
+            <rect x="-8" y="-78" width="16" height="60" fill="#ffd400" stroke="#0d1333" stroke-width="2"/>
+            <line x1="0" y1="-78" x2="0" y2="-18" stroke="#e0b800" stroke-width="2"/>
+            <rect x="-8" y="-90" width="16" height="12" fill="#c9cfe0" stroke="#0d1333" stroke-width="2"/>
+            <path d="M-8 -90 h16 v-8 a8 8 0 0 0 -16 0 z" fill="#ff8a9a" stroke="#0d1333" stroke-width="2"/>
+          </g>
+        </g>
+      </svg>
+      <h1>Test de IQ</h1>
+      <p class="sub">20 preguntas. <mark>Pensá dos veces.</mark></p>
+      <form id="startForm" autocomplete="off">
+        <label for="name">Tu nombre <span>(opcional)</span></label>
+        <input id="name" maxlength="24" placeholder="Ej: Juli" enterkeyhint="go">
+        <button class="btn primary" type="submit">Empezar</button>
+      </form>
+      <p class="best" id="best" hidden></p>
+      <ul class="meta"><li>30 segundos por pregunta</li><li>Sin volver atrás</li><li>Resultado al final</li></ul>
+    </section>
+
+    <section class="screen" id="s-quiz" hidden>
+      <div class="qtop"><span class="chip" id="cat"></span><span class="diff" id="diff"></span><span class="count" id="count" aria-live="polite"></span></div>
+      <div class="sheet" id="sheet" aria-hidden="true"></div>
+      <div class="timer" id="timer"><div class="track"><div class="bar" id="bar"></div></div><span id="secs">30</span></div>
+      <div class="qbody" id="qbody">
+        <h2 id="qtext" tabindex="-1"></h2>
+        <div class="opts" id="opts" role="group" aria-label="Opciones"></div>
+      </div>
+      <p class="hint">Podés responder con las teclas 1-4 o A-D</p>
+    </section>
+
+    <section class="screen calc" id="s-calc" hidden>
+      <svg viewBox="0 0 200 110" aria-hidden="true"><path class="scrib" d="M10 80 C30 20 40 100 60 50 S90 10 100 70 S130 100 140 40 S175 30 190 75"/></svg>
+      <h2>Analizando tus neuronas…</h2>
+      <p id="calcLine"></p>
+      <div class="track"><div class="bar"></div></div>
+    </section>
+
+    <section class="screen res" id="s-result" hidden>
+      <p class="who" id="who"></p>
+      <div class="iq" id="iq" aria-live="polite">0</div>
+      <p class="rank" id="rank"></p>
+      <p class="quip" id="quip"></p>
+      <svg class="bell" id="bell" viewBox="0 0 320 175" aria-hidden="true">
+        <defs><clipPath id="bellClip"><rect id="clipRect" x="0" y="0" width="0" height="175"/></clipPath></defs>
+        <line class="axis" x1="14" y1="146" x2="306" y2="146"/>
+        <path class="area" id="bellArea" clip-path="url(#bellClip)"/>
+        <path class="curve" id="bellCurve"/>
+        <g id="bellTicks"></g>
+        <g id="marker"><line class="mline" id="mline" x1="0" x2="0" y2="146"/><rect class="pill" x="-20" y="2" width="40" height="22" rx="11"/><text class="plbl" y="18">vos</text><circle class="mdot" id="mdot" r="7"/></g>
+      </svg>
+      <p class="pct" id="pct"></p>
+      <div class="stats"><div><b id="stC"></b><span>correctas</span></div><div><b id="stT"></b><span>tiempo total</span></div></div>
+      <div class="actions"><button class="btn primary" id="copyBtn" type="button">Copiar resultado</button><button class="btn secondary" id="retryBtn" type="button">Volver a intentar</button></div>
+      <p class="toast" id="toast" role="status" aria-live="polite"></p>
+      <div class="manual" id="manual" hidden><p>No pude copiarlo solo. Mantené apretado el texto y copialo:</p><textarea id="manualTxt" rows="3" readonly></textarea></div>
+      <h3>Revisá tus respuestas</h3>
+      <div id="review"></div>
+    </section>
+  </main>
+  <p class="foot">Es un juego, no un test psicométrico real.</p>
+</div>
+<canvas id="confetti" aria-hidden="true"></canvas>
+<script>
+{
+const QUESTIONS = [{"cat": "Trampa", "d": 1, "q": "Un alfajor y una gaseosa cuestan $1100 en total. La gaseosa cuesta $1000 más que el alfajor. ¿Cuánto cuesta el alfajor?", "o": ["$100", "$10", "$50", "$150"], "a": 2, "x": "Si el alfajor sale $50, la gaseosa sale $1050: suman $1100 y la diferencia es $1000. Con $100 la gaseosa sería $1100 y el total $1200."}, {"cat": "Trampa", "d": 1, "q": "Una mancha de algas en una pileta duplica su tamaño cada día. En 48 días cubre la pileta entera. ¿Cuántos días tardó en cubrir la mitad?", "o": ["24 días", "46 días", "36 días", "47 días"], "a": 3, "x": "Como se duplica cada día, el día anterior a estar llena estaba por la mitad: día 47."}, {"cat": "Trampa", "d": 1, "q": "Si 5 parrilleros hacen 5 choripanes en 5 minutos, ¿cuánto tardan 100 parrilleros en hacer 100 choripanes?", "o": ["5 minutos", "100 minutos", "20 minutos", "1 minuto"], "a": 0, "x": "Cada parrillero hace 1 choripán en 5 minutos; 100 parrilleros hacen 100 choripanes en esos mismos 5 minutos."}, {"cat": "Números", "d": 2, "q": "Pensá qué número sigue: 3, 5, 9, 17, 33, ?", "o": ["49", "65", "66", "57"], "a": 1, "x": "Cada número es el anterior por 2 menos 1 (las diferencias se duplican: 2, 4, 8, 16, 32): 33×2−1 = 65."}, {"cat": "Lógica", "d": 2, "q": "Alguien se comió la última empanada. Ana dice: \"Fue Beto\". Beto dice: \"Yo no fui\". Caro dice: \"Yo no fui\". Si solo uno dice la verdad, ¿quién se la comió?", "o": ["Ana", "Beto", "No se puede saber", "Caro"], "a": 3, "x": "Si fue Caro, solo Beto dice la verdad. Si fue Ana o Beto, habría dos diciendo la verdad."}, {"cat": "Números", "d": 2, "q": "Hoy Mica tiene el triple de la edad de su hermano. Dentro de 10 años va a tener el doble. ¿Cuántos años tiene Mica hoy?", "o": ["30", "15", "20", "45"], "a": 0, "x": "Hermano 10 y Mica 30; en 10 años: 20 y 40, el doble."}, {"cat": "Números", "d": 2, "q": "Son exactamente las 3:15. ¿Qué ángulo forman las agujas de la hora y de los minutos del reloj?", "o": ["0°", "15°", "7,5°", "90°"], "a": 2, "x": "El minutero está en el 3 (90°), pero la aguja de la hora ya avanzó un cuarto de los 30° entre el 3 y el 4: 97,5° − 90° = 7,5°."}, {"cat": "Números", "d": 3, "q": "Elegí el número que sigue: 1, 2, 6, 15, 31, ?", "o": ["62", "56", "63", "47"], "a": 1, "x": "Las diferencias son los cuadrados 1, 4, 9, 16; la siguiente es 25: 31 + 25 = 56."}, {"cat": "Lógica", "d": 3, "q": "Juli, Mati, Sofi, Tomi y Vale hacen fila para el boliche. Mati está justo adelante de Sofi. Vale está más atrás que Tomi. Juli no es ni primera ni última. Tomi no está al lado de Juli. Sofi no es última. ¿Quién está primero?", "o": ["Juli", "Tomi", "Mati", "Vale"], "a": 1, "x": "El único orden posible es Tomi, Mati, Sofi, Juli, Vale."}, {"cat": "Trampa", "d": 3, "q": "En una bolsa hay 3 cartas: una roja de ambos lados, una blanca de ambos lados y otra roja de un lado y blanca del otro. Sacás una al azar y ves una cara roja. ¿Probabilidad de que la otra cara sea roja?", "o": ["2/3", "1/2", "1/3", "3/4"], "a": 0, "x": "Hay 3 caras rojas posibles y 2 de ellas son de la carta roja-roja, así que la probabilidad es 2/3, no 1/2."}, {"cat": "Lateral", "d": 1, "q": "Un avión se estrella justo sobre la frontera entre Argentina y Chile. Pensá bien: ¿dónde entierran a los sobrevivientes?", "o": ["En Argentina", "En Chile", "En el país de su nacionalidad", "En ningún lado"], "a": 3, "x": "A los sobrevivientes no se los entierra: están vivos."}, {"cat": "Cultura", "d": 1, "q": "¿De qué color son las famosas \"cajas negras\" de los aviones?", "o": ["Negras", "Naranjas", "Amarillas", "Plateadas"], "a": 1, "x": "Son naranja brillante para encontrarlas fácil entre los restos; lo de \"negra\" es solo el apodo."}, {"cat": "Verbal", "d": 1, "q": "Elegí la palabra que NO tiene las cinco vocales.", "o": ["Murciélago", "Eucalipto", "Centauro", "Arquitecto"], "a": 2, "x": "Centauro tiene e, a, u, o, pero le falta la i. Las otras tres tienen las cinco."}, {"cat": "Verbal", "d": 2, "q": "Libro es a capítulo como sinfonía es a…", "o": ["Movimiento", "Nota", "Orquesta", "Partitura"], "a": 0, "x": "Una sinfonía se divide en movimientos, así como un libro se divide en capítulos."}, {"cat": "Lateral", "d": 2, "q": "Según la Biblia, ¿cuántos animales de cada especie subió Moisés al arca?", "o": ["Dos", "Siete", "Uno", "Ninguno"], "a": 3, "x": "El del arca fue Noé, no Moisés."}, {"cat": "Cultura", "d": 2, "q": "¿Cuántos años duró la Guerra de los Cien Años entre Inglaterra y Francia?", "o": ["100", "116", "99", "103"], "a": 1, "x": "Duró de 1337 a 1453: 116 años."}, {"cat": "Cultura", "d": 2, "q": "¿Quién tiene más vértebras en el cuello: una jirafa o un ratón?", "o": ["La jirafa, por mucho", "La jirafa, pero por poco", "Tienen la misma cantidad", "El ratón"], "a": 2, "x": "Los dos tienen 7 vértebras cervicales, como casi todos los mamíferos; las de la jirafa son enormes."}, {"cat": "Lateral", "d": 3, "q": "Un hombre mira un retrato y dice: \"No tengo hermanos ni hermanas, pero el padre de ese hombre es el hijo de mi padre\". ¿Quién está en el retrato?", "o": ["Su hijo", "Él mismo", "Su padre", "Su sobrino"], "a": 0, "x": "Como no tiene hermanos, \"el hijo de mi padre\" es él mismo; entonces él es el padre del retratado: es su hijo."}, {"cat": "Cultura", "d": 3, "q": "Si salís del centro de Detroit (EE.UU.) y viajás en línea recta hacia el sur, ¿cuál es el primer país extranjero que encontrás?", "o": ["México", "Canadá", "Cuba", "Ninguno, todo es EE.UU."], "a": 1, "x": "Justo al sur del centro de Detroit, cruzando el río, está Windsor, Canadá."}, {"cat": "Verbal", "d": 3, "q": "Elegí el plural correcto de \"carácter\".", "o": ["Caracteres", "Carácteres", "Caractéres", "Carácters"], "a": 0, "x": "En el plural el acento se corre a la sílaba \"te\" (ca-rac-TE-res), así que queda grave terminada en s y no lleva tilde."}];
+const $ = id => document.getElementById(id);
+const SVGNS = "http://www.w3.org/2000/svg";
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const LIMIT = 30000, LETTERS = ["A", "B", "C", "D"];
+const ICON_OK = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3L13 4.5"/></svg>';
+const ICON_BAD = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg>';
+const BASE = (Array.isArray(QUESTIONS) ? QUESTIONS : []).filter(q => q && typeof q.q === "string" && Array.isArray(q.o) && q.o.length === 4 && q.a >= 0 && q.a <= 3);
+const store = {
+  get() { try { return JSON.parse(localStorage.getItem("testiq.best") || "null"); } catch (e) { return null; } },
+  set(v) { try { localStorage.setItem("testiq.best", JSON.stringify(v)); } catch (e) {} }
+};
+let run = null, locked = false, raf = 0, tStart = 0;
+
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function prepare() {
+  return shuffle(BASE.slice()).map(q => {
+    const perm = shuffle([0, 1, 2, 3]);
+    return { cat: String(q.cat || ""), d: [1, 2, 3].includes(+q.d) ? +q.d : 1, q: q.q, o: perm.map(k => String(q.o[k])), a: perm.indexOf(q.a), x: String(q.x || "") };
+  });
+}
+function erf(x) {
+  const s = Math.sign(x); x = Math.abs(x);
+  const t = 1 / (1 + 0.3275911 * x);
+  return s * (1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x));
+}
+const phi = v => 0.5 * (1 + erf((v - 100) / 15 / Math.SQRT2));
+const ease = t => 1 - Math.pow(1 - t, 3);
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function fmtTime(ms) { const s = Math.round(ms / 1000); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
+
+/* Curva de campana: media 100, desvío 15, de 55 a 145 */
+const X0 = 20, X1 = 300, BASEY = 146, H = 112;
+const xOf = v => X0 + (X1 - X0) * (v - 55) / 90;
+const yOf = v => BASEY - H * Math.exp(-0.5 * Math.pow((v - 100) / 15, 2));
+function curveD() { let d = ""; for (let i = 0; i <= 90; i++) { const v = 55 + i; d += (i ? "L" : "M") + xOf(v).toFixed(1) + " " + yOf(v).toFixed(1); } return d; }
+function ticks(g) {
+  [70, 85, 100, 115, 130].forEach(v => { const t = document.createElementNS(SVGNS, "text"); t.setAttribute("class", "tick"); t.setAttribute("x", xOf(v)); t.setAttribute("y", 168); t.textContent = v; g.appendChild(t); });
+}
+const CURVE = curveD(), AREA = CURVE + `L${X1} ${BASEY}L${X0} ${BASEY}Z`;
+
+function animate(dur, fn, done) {
+  if (reduce) { fn(1); done && done(); return; }
+  const t0 = performance.now();
+  const step = now => { const t = Math.min(1, (now - t0) / dur); fn(t); if (t < 1) requestAnimationFrame(step); else done && done(); };
+  requestAnimationFrame(step);
+}
+
+/* Inicio */
+function initHero() {
+  $("heroCurve").setAttribute("d", CURVE); $("heroArea").setAttribute("d", AREA); ticks($("heroTicks"));
+  [70, 85, 115, 130].forEach(v => { const l = document.createElementNS(SVGNS, "line"); l.setAttribute("class", "sig"); l.setAttribute("x1", xOf(v)); l.setAttribute("x2", xOf(v)); l.setAttribute("y1", yOf(v)); l.setAttribute("y2", BASEY); $("sigs").appendChild(l); });
+  const path = $("heroCurve"), pen = $("pencil"), L = path.getTotalLength();
+  path.style.strokeDasharray = L;
+  animate(1700, t => {
+    const e = ease(t), p = path.getPointAtLength(L * e);
+    path.style.strokeDashoffset = L * (1 - e);
+    pen.setAttribute("transform", `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})`);
+  });
+}
+function showBest() {
+  const b = store.get(), box = $("best");
+  if (!b || !b.iq) { box.hidden = true; return; }
+  box.textContent = "Tu mejor marca: ";
+  box.appendChild(el("b", "", "IQ " + b.iq));
+  if (b.name) box.append(" (" + b.name + ")");
+  box.hidden = false;
+}
+
+/* Pantallas */
+function show(id, cb) {
+  const cur = document.querySelector(".screen:not([hidden])"), nxt = $(id);
+  const swap = () => {
+    if (cur) { cur.hidden = true; cur.classList.remove("leave", "enter"); }
+    nxt.hidden = false; nxt.classList.remove("enter"); void nxt.offsetWidth; nxt.classList.add("enter");
+    window.scrollTo(0, 0); cb && cb();
+  };
+  if (cur && cur !== nxt) { cur.classList.add("leave"); setTimeout(swap, reduce ? 0 : 180); } else swap();
+}
+
+/* Test */
+function start() {
+  if (!BASE.length) { $("best").hidden = false; $("best").textContent = "No hay preguntas cargadas."; return; }
+  run = { qs: prepare(), i: 0, ans: [], times: [], name: $("name").value.trim().slice(0, 24) };
+  const sheet = $("sheet"); sheet.textContent = "";
+  run.qs.forEach(() => sheet.appendChild(el("span", "dot")));
+  show("s-quiz", () => render());
+}
+function render() {
+  const q = run.qs[run.i], N = run.qs.length;
+  $("cat").textContent = q.cat || "Pregunta";
+  const diff = $("diff"); diff.textContent = ""; diff.setAttribute("aria-label", "Dificultad " + q.d + " de 3");
+  for (let k = 1; k <= 3; k++) diff.appendChild(el("i", k <= q.d ? "on" : ""));
+  $("count").textContent = run.i + 1 + " "; $("count").appendChild(el("small", "", "/ " + N));
+  [...$("sheet").children].forEach((d, k) => d.classList.toggle("cur", k === run.i));
+  $("qtext").textContent = q.q;
+  const opts = $("opts"); opts.textContent = "";
+  q.o.forEach((txt, k) => {
+    const b = el("button", "opt"); b.type = "button";
+    const bub = el("span", "bub"); bub.appendChild(el("b", "", LETTERS[k]));
+    b.append(bub, el("span", "txt", txt));
+    b.setAttribute("aria-label", LETTERS[k] + ": " + txt);
+    b.addEventListener("click", () => choose(k));
+    opts.appendChild(b);
+  });
+  $("qtext").focus({ preventScroll: true });
+  locked = false; startTimer();
+}
+function startTimer() {
+  cancelAnimationFrame(raf); tStart = performance.now();
+  const bar = $("bar"), secs = $("secs"), timer = $("timer");
+  const tick = now => {
+    const rem = Math.max(0, LIMIT - (now - tStart));
+    bar.style.transform = `scaleX(${rem / LIMIT})`;
+    secs.textContent = Math.ceil(rem / 1000) + " s";
+    timer.classList.toggle("low", rem <= 8000);
+    if (rem <= 0) choose(-1); else raf = requestAnimationFrame(tick);
+  };
+  raf = requestAnimationFrame(tick);
+}
+function choose(k) {
+  if (locked || !run) return;
+  locked = true; cancelAnimationFrame(raf);
+  run.ans[run.i] = k; run.times[run.i] = Math.min(LIMIT, performance.now() - tStart);
+  const dot = $("sheet").children[run.i]; dot.classList.remove("cur"); dot.classList.add(k >= 0 ? "done" : "skip");
+  if (k >= 0) $("opts").children[k].classList.add("sel");
+  setTimeout(next, k >= 0 ? 360 : 250);
+}
+function next() {
+  if (run.i + 1 >= run.qs.length) return finish();
+  const body = $("qbody");
+  body.classList.add("out");
+  setTimeout(() => {
+    run.i++; render();
+    body.classList.remove("out", "in"); void body.offsetWidth; body.classList.add("in");
+    setTimeout(() => body.classList.remove("in"), 260);
+  }, reduce ? 0 : 170);
+}
+document.addEventListener("keydown", e => {
+  if ($("s-quiz").hidden || locked || e.ctrlKey || e.metaKey || e.altKey) return;
+  const k = "1234".indexOf(e.key) >= 0 ? "1234".indexOf(e.key) : "abcd".indexOf(e.key.toLowerCase());
+  if (e.key.length === 1 && k >= 0) { e.preventDefault(); choose(k); }
+});
+
+/* Calculando */
+function finish() {
+  show("s-calc", () => {
+    const lines = ["Contando sinapsis", "Consultando a la campana de Gauss", "Afilando el lápiz"];
+    let n = 0; $("calcLine").textContent = lines[0];
+    const iv = setInterval(() => { n++; if (n < lines.length) $("calcLine").textContent = lines[n]; }, 500);
+    setTimeout(() => { clearInterval(iv); show("s-result", showResult); }, 1500);
+  });
+}
+
+/* Resultado */
+const RANKS = [
+  [130, "Nivel genio", "Avisá antes de entrar a una sala, que se te cae la media."],
+  [115, "Muy por encima", "Te despegaste del pelotón con elegancia."],
+  [100, "Cerebro aceitado", "Las neuronas vienen lubricadas y con service al día."],
+  [85, "Promedio digno", "Justo en el medio de la campana, pero con estilo."],
+  [0, "Hay que dormir más", "Seguro fue el sueño. O el celular. Revancha ya."]
+];
+function showResult() {
+  const qs = run.qs, N = qs.length;
+  let pts = 0, max = 0, c = 0;
+  qs.forEach((q, i) => { max += q.d; if (run.ans[i] === q.a) { pts += q.d; c++; } });
+  const iq = Math.max(70, Math.min(145, Math.round(70 + 75 * (max ? pts / max : 0))));
+  const p = phi(iq) * 100, pTxt = p >= 99 ? p.toFixed(1).replace(".", ",") : String(Math.max(1, Math.round(p)));
+  const r = RANKS.find(x => iq >= x[0]);
+  run.result = { iq, c, N };
+  $("who").textContent = run.name ? run.name + ", tu IQ estimado es" : "Tu IQ estimado es";
+  $("rank").textContent = r[1]; $("quip").textContent = r[2];
+  $("pct").textContent = "Superás al "; $("pct").appendChild(el("b", "", pTxt + "%")); $("pct").append(" de la gente");
+  $("stC").textContent = c + "/" + N; $("stT").textContent = fmtTime(run.times.reduce((a, b) => a + (b || 0), 0));
+  $("toast").textContent = ""; $("manual").hidden = true;
+  const b = store.get();
+  if (!b || iq > b.iq) store.set({ iq, name: run.name });
+  buildReview();
+  $("bellCurve").setAttribute("d", CURVE); $("bellArea").setAttribute("d", AREA);
+  if (!$("bellTicks").childNodes.length) ticks($("bellTicks"));
+  const setV = v => {
+    const x = xOf(v), y = yOf(v);
+    $("clipRect").setAttribute("width", x);
+    $("marker").setAttribute("transform", `translate(${x.toFixed(1)} 0)`);
+    $("mline").setAttribute("y1", y + 8); $("mdot").setAttribute("cy", y);
+    $("marker").querySelector(".pill").setAttribute("y", Math.max(2, y - 46));
+    $("marker").querySelector(".plbl").setAttribute("y", Math.max(2, y - 46) + 16);
+  };
+  setV(55); $("iq").textContent = "0";
+  setTimeout(() => animate(1600, t => { const e = ease(t); $("iq").textContent = Math.round(iq * e); setV(55 + (iq - 55) * e); },
+    () => { if (iq >= 120) confetti(); }), reduce ? 0 : 250);
+}
+function buildReview() {
+  const box = $("review"); box.textContent = "";
+  run.qs.forEach((q, i) => {
+    const ok = run.ans[i] === q.a, a = run.ans[i];
+    const d = el("details", "rv " + (ok ? "ok" : "bad")), s = el("summary");
+    const ico = el("span", "ico"); ico.innerHTML = ok ? ICON_OK : ICON_BAD;
+    ico.setAttribute("aria-label", ok ? "Correcta" : "Incorrecta"); ico.setAttribute("role", "img");
+    s.append(ico, el("span", "qt", q.q));
+    const bd = el("div", "bd");
+    const p1 = el("p", "", "Tu respuesta: ");
+    p1.appendChild(el("b", "y", a >= 0 ? LETTERS[a] + ") " + q.o[a] : "Sin responder (se acabó el tiempo)"));
+    bd.appendChild(p1);
+    if (!ok) { const p2 = el("p", "", "Correcta: "); p2.appendChild(el("b", "c", LETTERS[q.a] + ") " + q.o[q.a])); bd.appendChild(p2); }
+    if (q.x) bd.appendChild(el("p", "x", q.x));
+    d.append(s, bd); box.appendChild(d);
+  });
+}
+$("copyBtn").addEventListener("click", () => {
+  const { iq, c, N } = run.result, text = `Saqué IQ ${iq} en el Test de IQ (${c}/${N}). ¿Te animás a superarme? ${location.href}`;
+  const ok = () => { $("manual").hidden = true; $("toast").textContent = "¡Copiado!"; setTimeout(() => $("toast").textContent = "", 2500); };
+  const fail = () => { $("toast").textContent = ""; $("manualTxt").value = text; $("manual").hidden = false; $("manualTxt").select(); };
+  try { navigator.clipboard.writeText(text).then(ok, fail); } catch (e) { fail(); }
+});
+$("retryBtn").addEventListener("click", start);
+$("startForm").addEventListener("submit", e => { e.preventDefault(); start(); });
+
+/* Confeti */
+function confetti() {
+  if (reduce) return;
+  const cv = $("confetti"), ctx = cv.getContext("2d"), dpr = Math.min(2, window.devicePixelRatio || 1);
+  const W = cv.width = innerWidth * dpr, Hh = cv.height = innerHeight * dpr;
+  const cols = ["#ffd400", "#ffffff", "#1b3bff", "#ff5a4e", "#2bd9a0"];
+  const ps = Array.from({ length: 170 }, () => ({ x: Math.random() * W, y: -Math.random() * Hh * .6, vx: (Math.random() - .5) * 3 * dpr, vy: (2 + Math.random() * 3) * dpr,
+    r: Math.random() * 6, vr: (Math.random() - .5) * .3, w: (6 + Math.random() * 6) * dpr, h: (8 + Math.random() * 8) * dpr, c: cols[Math.floor(Math.random() * cols.length)] }));
+  const t0 = performance.now();
+  const step = now => {
+    ctx.clearRect(0, 0, W, Hh);
+    const el2 = now - t0;
+    ps.forEach(p => {
+      p.x += p.vx + Math.sin((now / 300) + p.r) * .6 * dpr; p.y += p.vy; p.vy += .04 * dpr; p.r += p.vr;
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.globalAlpha = Math.max(0, 1 - Math.max(0, el2 - 2800) / 800);
+      ctx.fillStyle = p.c; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h * Math.abs(Math.cos(p.r * 2))); ctx.restore();
+    });
+    if (el2 < 3600) requestAnimationFrame(step); else ctx.clearRect(0, 0, W, Hh);
+  };
+  requestAnimationFrame(step);
+}
+
+initHero(); showBest();
+}
+</script>
+</body>
+</html>
